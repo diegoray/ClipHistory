@@ -114,11 +114,3 @@ tccutil reset Accessibility local.cliphistory.app
 ```bash
 /usr/bin/log show --last 10m --predicate 'subsystem == "local.cliphistory.app"'
 ```
-
-## Rencana berikutnya
-
-- [ ] Paste sebagai teks polos (`⌥⏎`)
-- [ ] `⌘1`–`⌘9` untuk paste cepat
-- [ ] Tab Emoji / Simbol / Kaomoji
-- [ ] Panel muncul di posisi kursor ketik
-- [ ] Notarisasi Apple (agar tidak perlu "Open Anyway")

@@ -116,11 +116,3 @@ tccutil reset Accessibility local.cliphistory.app
 ```bash
 /usr/bin/log show --last 10m --predicate 'subsystem == "local.cliphistory.app"'
 ```
-
-## Roadmap
-
-- [ ] Paste as plain text (`⌥⏎`)
-- [ ] `⌘1`–`⌘9` for quick paste
-- [ ] Emoji / Symbol / Kaomoji tabs
-- [ ] Open the panel at the text caret
-- [ ] Apple notarization (no more "Open Anyway")
