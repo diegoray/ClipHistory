@@ -1,84 +1,124 @@
 # ClipHistory
 
-Clipboard manager untuk macOS, tampilannya ala **Windows + V**. Rencana lengkap: [PLANNING.md](PLANNING.md).
+**Bahasa Indonesia** · [English](README.en.md)
 
-## Status
+Riwayat clipboard untuk macOS, tampilannya ala **Windows + V**. Tekan `⇧⌘V` di app mana pun, pilih item, lalu item langsung ter-paste.
 
-- [x] Fase 0 — app menu bar, script build `.app`
-- [x] Fase 1 — rekam riwayat clipboard (teks, link, gambar, file), simpan ke disk, filter password manager
-  - teks berformat (bold, warna, font, link) disimpan sebagai RTF/HTML dan di-paste dengan formatnya
-- [x] Fase 2 — panel ala Windows + V dengan shortcut `⌘ ⇧ V`, cari, Pin/Hapus, navigasi keyboard
-- [x] Fase 3 — auto-paste ke app aktif (izin Accessibility), toggle "Paste otomatis"
-- [x] Fase 4 — Pengaturan (shortcut, jumlah riwayat, app yang diabaikan, hapus semua), launch at login, ikon app, animasi panel
-- [ ] Fase 5 (opsional) — tab Emoji/Simbol, paste plain text, `⌘1`–`⌘9`
+- Merekam teks (lengkap dengan format), link, gambar, dan file
+- Panel melayang di dekat kursor: cari, pin, hapus, navigasi keyboard
+- Paste otomatis ke app yang sedang dipakai
+- Isi dari password manager tidak pernah direkam; semua data tetap di Mac Anda
+- Bahasa Indonesia & English, terbuka otomatis saat login
 
-## Build & jalankan
+Butuh **macOS 14 Sonoma** atau lebih baru. Jalan di Mac Apple Silicon dan Intel.
 
-Butuh macOS 14+ dan Command Line Tools (Xcode tidak wajib).
+## Instal
 
-**Instal untuk dipakai sehari-hari** (build → pindah ke `/Applications` → jalankan):
+1. Unduh **`ClipHistory-<versi>.dmg`** dari halaman [Releases](https://github.com/diegoray/ClipHistory/releases/latest).
+2. Buka DMG, lalu seret **ClipHistory** ke **Applications**.
+3. Buka ClipHistory. Karena app ini belum dinotarisasi Apple, macOS akan memblokirnya. Izinkan **sekali**:
+   - **macOS 15 atau lebih baru:** System Settings → Privacy & Security → gulir ke bawah → **Open Anyway**
+   - **macOS 14:** klik kanan ClipHistory di Applications → **Open** → **Open**
+4. Tekan `⇧⌘V`, klik banner oranye **"Paste otomatis belum aktif"**, lalu nyalakan ClipHistory di **Accessibility**.
 
-```bash
-./scripts/install.sh
-```
+Setelah itu ikon clipboard muncul di menu bar (tanpa ikon di Dock), dan ClipHistory terbuka sendiri setiap login.
 
-Hanya build, tanpa instal (hasilnya di `build/ClipHistory.app`):
-
-```bash
-./scripts/build-app.sh
-```
-
-Riwayat, pengaturan, dan izin Accessibility tetap terbawa saat instal ulang.
-"Buka saat login" otomatis diperbarui ke lokasi app yang baru.
-
-## Membagikan ke orang lain
-
-```bash
-./scripts/make-dmg.sh
-```
-
-Hasilnya `dist/ClipHistory-<versi>.dmg` (universal: Apple Silicon + Intel, macOS 14+),
-berisi app, shortcut ke Applications, dan panduan instal dua bahasa.
-
-App tidak dinotarisasi Apple, jadi penerima perlu mengizinkannya sekali:
-macOS 15+ → System Settings → Privacy & Security → **Open Anyway**;
-macOS 14 → klik kanan app → **Open**.
-
-## Shortcut di panel
+## Cara pakai
 
 | Tombol | Aksi |
 |---|---|
-| `⌘ ⇧ V` | Buka / tutup panel |
-| `↑` `↓` | Pilih item |
-| `⏎` / klik | Paste ke app aktif (atau hanya salin jika "Paste otomatis" mati / belum diizinkan) |
-| `⌘ P` | Pin / lepas pin |
-| `⌘ ⌫` | Hapus item |
-| `esc` | Kosongkan pencarian, tekan lagi untuk menutup |
+| `⇧⌘V` | Buka / tutup panel (bisa diganti di Pengaturan) |
 | Ketik apa saja | Cari di riwayat |
+| `↑` `↓` | Pilih item |
+| `⏎` / klik | Paste ke app aktif (atau hanya salin jika paste otomatis mati) |
+| `⌘P` | Pin / lepas pin (item yang di-pin tampil paling atas dan tidak ikut terhapus) |
+| `⌘⌫` | Hapus item |
+| `esc` | Kosongkan pencarian; tekan lagi untuk menutup panel |
 
-## Izin Accessibility (untuk paste otomatis)
-
-1. Buka panel (`⌘ ⇧ V`), klik banner oranye **"Paste otomatis belum aktif"**
-2. Di System Settings → Privacy & Security → Accessibility, nyalakan **ClipHistory**
-
-`build-app.sh` otomatis sign dengan sertifikat **"ClipHistory Dev"** di Keychain login,
-sehingga izin cukup diberikan sekali dan bertahan setelah build ulang. Tanpa sertifikat itu,
-script memakai ad-hoc signing dan izin harus diberikan ulang setiap build.
+Klik di luar panel juga menutupnya.
 
 ## Pengaturan
 
-Buka dari ikon menu bar → **Pengaturan…** (`⌘ ,`) atau ikon ⚙︎ di panel.
+Buka dari ikon menu bar → **Pengaturan…** (`⌘,`) atau ikon ⚙︎ di panel.
 
-- **Umum:** bahasa (Bahasa Indonesia / English, langsung berlaku), ganti shortcut, paste otomatis, jumlah riwayat (25/50/100/200), buka saat login
-  (menyala otomatis saat app pertama kali dibuka; jika dimatikan, tetap mati)
-- **Privasi & Data:** daftar app yang tidak direkam, jeda perekaman, hapus semua riwayat
+- **Umum:** bahasa, shortcut, paste otomatis, jumlah riwayat (25 / 50 / 100 / 200 item), buka saat login
+- **Privasi & Data:** app yang tidak direkam, jeda perekaman, buka folder data, hapus semua riwayat
 
-Ikon app dibuat ulang dengan `swift scripts/make-icon.swift`.
+## Privasi
 
-Test:
+- Data hanya disimpan di `~/Library/Application Support/ClipHistory/`. Tidak ada koneksi internet.
+- Isi yang ditandai rahasia oleh password manager (1Password, Bitwarden, dll.) tidak direkam.
+- App tertentu bisa dikecualikan di **Pengaturan → Privasi & Data**.
+- Izin Accessibility hanya dipakai untuk mengirim `⌘V` ke app yang sedang aktif.
+
+---
+
+## Untuk developer
+
+### Kebutuhan
+
+macOS 14+ dan Command Line Tools (`xcode-select --install`). Xcode tidak wajib.
+
+### Build & instal
 
 ```bash
-swift test
+./scripts/install.sh      # build → pindah ke /Applications → jalankan
+./scripts/build-app.sh    # hanya build, hasilnya di build/ClipHistory.app
+swift test                # 42 unit test
 ```
 
-Data riwayat disimpan di `~/Library/Application Support/ClipHistory/`.
+Riwayat, pengaturan, dan izin Accessibility tetap terbawa saat instal ulang.
+
+### Sertifikat signing
+
+`build-app.sh` otomatis menandatangani app dengan sertifikat **"ClipHistory Dev"** dari Keychain login. Dengan sertifikat yang tetap, izin Accessibility bertahan setelah build ulang, di Mac Anda maupun di Mac penerima DMG.
+
+Tanpa sertifikat itu, script memakai ad-hoc signing, dan izin harus diberikan ulang setiap kali build.
+
+### Merilis versi baru
+
+1. Naikkan `CFBundleShortVersionString` di `Resources/Info.plist`.
+2. Buat DMG universal (Apple Silicon + Intel):
+   ```bash
+   ./scripts/make-dmg.sh   # → dist/ClipHistory-<versi>.dmg
+   ```
+3. Commit, buat tag, lalu terbitkan Release:
+   ```bash
+   git tag -a v<versi> -m "ClipHistory <versi>" && git push origin main v<versi>
+   gh release create v<versi> dist/ClipHistory-<versi>.dmg --title "ClipHistory <versi>" --notes "..."
+   ```
+
+### Struktur proyek
+
+| Lokasi | Isi |
+|---|---|
+| `Sources/ClipHistoryCore/` | Logika inti yang bisa di-test: model, penyimpanan, monitor clipboard, paste, teks UI dua bahasa (`Localization.swift`) |
+| `Sources/ClipHistory/` | App: menu bar, panel, Pengaturan, shortcut global, buka saat login |
+| `Tests/ClipHistoryCoreTests/` | Unit test (Swift Testing) |
+| `Resources/` | `Info.plist`, ikon app, panduan instal di dalam DMG |
+| `scripts/` | `build-app.sh`, `install.sh`, `make-dmg.sh`, `make-icon.swift` |
+| [PLANNING.md](PLANNING.md) | Rencana awal dan keputusan desain |
+
+Untuk menambah atau mengubah teks UI, edit `Localization.swift`. Setiap teks ditulis berpasangan: `t("Indonesia", "English")`.
+
+### Troubleshooting
+
+**Paste otomatis tidak jalan, padahal toggle Accessibility sudah ON.** Izin yang tersimpan kemungkinan milik build lama dengan signature berbeda. Reset izinnya, lalu nyalakan ulang toggle-nya:
+
+```bash
+tccutil reset Accessibility local.cliphistory.app
+```
+
+**Membaca log diagnosis.** Pakai `/usr/bin/log`, karena di zsh `log` adalah perintah bawaan shell:
+
+```bash
+/usr/bin/log show --last 10m --predicate 'subsystem == "local.cliphistory.app"'
+```
+
+## Rencana berikutnya
+
+- [ ] Paste sebagai teks polos (`⌥⏎`)
+- [ ] `⌘1`–`⌘9` untuk paste cepat
+- [ ] Tab Emoji / Simbol / Kaomoji
+- [ ] Panel muncul di posisi kursor ketik
+- [ ] Notarisasi Apple (agar tidak perlu "Open Anyway")
