@@ -38,6 +38,11 @@ final class AppSettings {
         didSet { defaults.set(didAutoEnableLaunchAtLogin, forKey: Keys.didAutoEnableLaunchAtLogin) }
     }
 
+    /// Lokasi app saat "Buka saat login" terakhir didaftarkan.
+    var launchAtLoginPath: String? {
+        didSet { defaults.set(launchAtLoginPath, forKey: Keys.launchAtLoginPath) }
+    }
+
     var ignoredApps: [IgnoredApp] {
         didSet { save(ignoredApps, forKey: Keys.ignoredApps) }
     }
@@ -50,6 +55,7 @@ final class AppSettings {
         hotkey = Self.load(Hotkey.self, from: defaults, forKey: Keys.hotkey) ?? .default
         ignoredApps = Self.load([IgnoredApp].self, from: defaults, forKey: Keys.ignoredApps) ?? []
         didAutoEnableLaunchAtLogin = defaults.bool(forKey: Keys.didAutoEnableLaunchAtLogin)
+        launchAtLoginPath = defaults.string(forKey: Keys.launchAtLoginPath)
     }
 
     private func save<T: Encodable>(_ value: T, forKey key: String) {
@@ -69,5 +75,6 @@ final class AppSettings {
         static let hotkey = "hotkey"
         static let ignoredApps = "ignoredApps"
         static let didAutoEnableLaunchAtLogin = "didAutoEnableLaunchAtLogin"
+        static let launchAtLoginPath = "launchAtLoginPath"
     }
 }

@@ -15,10 +15,20 @@ Clipboard manager untuk macOS, tampilannya ala **Windows + V**. Rencana lengkap:
 
 Butuh macOS 14+ dan Command Line Tools (Xcode tidak wajib).
 
+**Instal untuk dipakai sehari-hari** (build → pindah ke `/Applications` → jalankan):
+
+```bash
+./scripts/install.sh
+```
+
+Hanya build, tanpa instal (hasilnya di `build/ClipHistory.app`):
+
 ```bash
 ./scripts/build-app.sh
-open build/ClipHistory.app
 ```
+
+Riwayat, pengaturan, dan izin Accessibility tetap terbawa saat instal ulang.
+"Buka saat login" otomatis diperbarui ke lokasi app yang baru.
 
 ## Shortcut di panel
 

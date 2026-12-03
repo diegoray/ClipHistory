@@ -48,7 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         hotkeyRegistered = hotkeyManager.register(settings.hotkey)
         Log.paste.notice("hotkey \(self.settings.hotkey.displayString, privacy: .public) registered=\(self.hotkeyRegistered)")
-        enableLaunchAtLoginOnFirstRun()
+        setUpLaunchAtLogin()
         panel.model.onOpenSettings = { [weak self] in
             self?.panel.hide()
             self?.openSettings()
@@ -57,17 +57,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// "Buka saat login" menyala otomatis di pembukaan pertama, jadi user tidak
     /// perlu mengaturnya. Hanya sekali: jika user mematikannya, tetap mati.
-    private func enableLaunchAtLoginOnFirstRun() {
-        guard !settings.didAutoEnableLaunchAtLogin else { return }
+    /// Jika app dipindah (mis. ke /Applications), pendaftarannya diperbarui
+    /// agar macOS membuka salinan yang baru.
+    private func setUpLaunchAtLogin() {
+        let path = Bundle.main.bundlePath
         do {
-            if !LaunchAtLogin.isEnabled {
+            if !settings.didAutoEnableLaunchAtLogin {
+                if !LaunchAtLogin.isEnabled { try LaunchAtLogin.set(true) }
+                settings.didAutoEnableLaunchAtLogin = true
+                settings.launchAtLoginPath = path
+                Log.paste.notice("launchAtLogin: auto-enabled, status=\(LaunchAtLogin.status.rawValue)")
+            } else if LaunchAtLogin.isEnabled, settings.launchAtLoginPath != path {
+                try LaunchAtLogin.set(false)
                 try LaunchAtLogin.set(true)
+                settings.launchAtLoginPath = path
+                Log.paste.notice("launchAtLogin: re-registered for \(path, privacy: .public), status=\(LaunchAtLogin.status.rawValue)")
             }
-            settings.didAutoEnableLaunchAtLogin = true
-            Log.paste.notice("launchAtLogin: auto-enabled, status=\(LaunchAtLogin.status.rawValue)")
         } catch {
             // Coba lagi di pembukaan berikutnya.
-            Log.paste.error("launchAtLogin: gagal auto-enable: \(error.localizedDescription, privacy: .public)")
+            Log.paste.error("launchAtLogin: gagal: \(error.localizedDescription, privacy: .public)")
         }
     }
 
