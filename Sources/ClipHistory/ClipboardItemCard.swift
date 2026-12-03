@@ -99,6 +99,11 @@ struct ClipboardItemCard: View {
                 Text("·")
             }
             Text(RelativeTime.string(from: item.createdAt, to: now))
+            if item.isRichText {
+                Text("·")
+                Text("Berformat")
+                    .help("Di-paste dengan format aslinya (bold, warna, font, link)")
+            }
         }
         .font(.system(size: 10.5))
         .foregroundStyle(.tertiary)

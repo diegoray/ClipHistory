@@ -6,6 +6,7 @@ Clipboard manager untuk macOS, tampilannya ala **Windows + V**. Rencana lengkap:
 
 - [x] Fase 0 — app menu bar, script build `.app`
 - [x] Fase 1 — rekam riwayat clipboard (teks, link, gambar, file), simpan ke disk, filter password manager
+  - teks berformat (bold, warna, font, link) disimpan sebagai RTF/HTML dan di-paste dengan formatnya
 - [x] Fase 2 — panel ala Windows + V dengan shortcut `⌘ ⇧ V`, cari, Pin/Hapus, navigasi keyboard
 - [x] Fase 3 — auto-paste ke app aktif (izin Accessibility), toggle "Paste otomatis"
 - [x] Fase 4 — Pengaturan (shortcut, jumlah riwayat, app yang diabaikan, hapus semua), launch at login, ikon app, animasi panel

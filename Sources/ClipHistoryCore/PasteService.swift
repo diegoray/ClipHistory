@@ -14,7 +14,14 @@ public enum PasteService {
         case .text, .url:
             guard let text = item.text else { return false }
             pasteboard.clearContents()
-            return pasteboard.setString(text, forType: .string)
+            // Teks polos selalu ada; format ditambahkan agar app yang
+            // mendukungnya (Pages, Word, Mail, Notes, …) mem-paste dengan format.
+            guard pasteboard.setString(text, forType: .string) else { return false }
+            if let rich = store.richText(for: item) {
+                if let rtf = rich.rtf { pasteboard.setData(rtf, forType: .rtf) }
+                if let html = rich.html { pasteboard.setData(html, forType: .html) }
+            }
+            return true
         case .image:
             guard let url = store.imageURL(for: item),
                   let data = try? Data(contentsOf: url) else { return false }

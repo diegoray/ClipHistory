@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// Menyimpan riwayat clipboard di memori dan di disk
-/// (`history.json` + folder `images/`).
+/// (`history.json` + folder `images/` dan `rich/`).
 @MainActor
 @Observable
 public final class HistoryStore {
@@ -17,11 +17,13 @@ public final class HistoryStore {
     public let directory: URL
     private var historyURL: URL { directory.appendingPathComponent("history.json") }
     public var imagesDirectory: URL { directory.appendingPathComponent("images", isDirectory: true) }
+    public var richDirectory: URL { directory.appendingPathComponent("rich", isDirectory: true) }
 
     public init(directory: URL = HistoryStore.defaultDirectory(), maxUnpinnedItems: Int = 50) {
         self.directory = directory
         self.maxUnpinnedItems = maxUnpinnedItems
         try? FileManager.default.createDirectory(at: imagesDirectory, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: richDirectory, withIntermediateDirectories: true)
         load()
     }
 
@@ -43,6 +45,11 @@ public final class HistoryStore {
             var existing = items.remove(at: index)
             existing.createdAt = now
             if sourceAppBundleID != nil { existing.sourceAppBundleID = sourceAppBundleID }
+            if case .text(_, let rich) = content, rich != richText(for: existing) {
+                // Format terbaru yang disimpan.
+                removeRichFiles(of: existing)
+                writeRich(rich, into: &existing)
+            }
             items.insert(existing, at: 0)
             save()
             return existing
@@ -55,7 +62,10 @@ public final class HistoryStore {
             contentHash: hash
         )
         switch content {
-        case .text(let s), .url(let s):
+        case .text(let s, let rich):
+            item.text = s
+            writeRich(rich, into: &item)
+        case .url(let s):
             item.text = s
         case .files(let paths):
             item.filePaths = paths
@@ -78,7 +88,7 @@ public final class HistoryStore {
     public func delete(id: UUID) {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         let removed = items.remove(at: index)
-        removeImageFile(of: removed)
+        removeFiles(of: removed)
         save()
     }
 
@@ -93,7 +103,7 @@ public final class HistoryStore {
     public func clearUnpinned() {
         let removed = items.filter { !$0.isPinned }
         items.removeAll { !$0.isPinned }
-        for item in removed { removeImageFile(of: item) }
+        for item in removed { removeFiles(of: item) }
         save()
     }
 
@@ -101,12 +111,20 @@ public final class HistoryStore {
     public func removeAll() {
         let removed = items
         items.removeAll()
-        for item in removed { removeImageFile(of: item) }
+        for item in removed { removeFiles(of: item) }
         save()
     }
 
     public func imageURL(for item: ClipboardItem) -> URL? {
         item.imageFile.map { imagesDirectory.appendingPathComponent($0) }
+    }
+
+    /// Format teks yang tersimpan, atau `nil` untuk teks polos.
+    public func richText(for item: ClipboardItem) -> RichText? {
+        let rtf = item.rtfFile.flatMap { try? Data(contentsOf: richDirectory.appendingPathComponent($0)) }
+        let html = item.htmlFile.flatMap { try? Data(contentsOf: richDirectory.appendingPathComponent($0)) }
+        let rich = RichText(rtf: rtf, html: html)
+        return rich.isEmpty ? nil : rich
     }
 
     // MARK: - Internal
@@ -127,12 +145,42 @@ public final class HistoryStore {
         }
         guard !removed.isEmpty else { return }
         items = kept
-        for item in removed { removeImageFile(of: item) }
+        for item in removed { removeFiles(of: item) }
     }
 
-    private func removeImageFile(of item: ClipboardItem) {
-        guard let url = imageURL(for: item) else { return }
-        try? FileManager.default.removeItem(at: url)
+    /// Hapus file gambar dan file format milik item.
+    private func removeFiles(of item: ClipboardItem) {
+        if let url = imageURL(for: item) {
+            try? FileManager.default.removeItem(at: url)
+        }
+        removeRichFiles(of: item)
+    }
+
+    private func removeRichFiles(of item: ClipboardItem) {
+        for name in [item.rtfFile, item.htmlFile].compactMap({ $0 }) {
+            try? FileManager.default.removeItem(at: richDirectory.appendingPathComponent(name))
+        }
+    }
+
+    /// Menulis format teks ke folder `rich/` dan mencatat nama filenya di item.
+    private func writeRich(_ rich: RichText?, into item: inout ClipboardItem) {
+        item.rtfFile = nil
+        item.htmlFile = nil
+        guard let rich else { return }
+        let id = item.id.uuidString
+        func write(_ data: Data?, ext: String) -> String? {
+            guard let data else { return nil }
+            let name = "\(id).\(ext)"
+            do {
+                try data.write(to: richDirectory.appendingPathComponent(name), options: .atomic)
+                return name
+            } catch {
+                NSLog("ClipHistory: gagal menyimpan format teks: \(error)")
+                return nil
+            }
+        }
+        item.rtfFile = write(rich.rtf, ext: "rtf")
+        item.htmlFile = write(rich.html, ext: "html")
     }
 
     private func load() {

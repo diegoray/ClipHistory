@@ -18,6 +18,9 @@ public enum PasteboardReader {
     public static let maxImageBytes = 10 * 1024 * 1024
     /// Teks lebih panjang dari ini dipotong.
     public static let maxTextLength = 500_000
+    /// Data format (RTF/HTML) lebih besar dari ini tidak disimpan;
+    /// teksnya tetap disimpan sebagai teks polos.
+    public static let maxRichBytes = 2 * 1024 * 1024
 
     /// Mengembalikan `nil` jika clipboard kosong, rahasia, atau tidak didukung.
     public static func read(from pasteboard: NSPasteboard) -> CapturedContent? {
@@ -45,11 +48,27 @@ public enum PasteboardReader {
         if let string = pasteboard.string(forType: .string) {
             let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return nil }
-            let text = string.count > maxTextLength ? String(string.prefix(maxTextLength)) : string
-            return isWebURL(trimmed) ? .url(trimmed) : .text(text)
+            if isWebURL(trimmed) { return .url(trimmed) }
+            if string.count > maxTextLength {
+                // Format tidak cocok lagi dengan teks yang dipotong.
+                return .text(String(string.prefix(maxTextLength)))
+            }
+            return .text(string, rich: richText(from: pasteboard, types: types))
         }
 
         return nil
+    }
+
+    /// Format teks yang menyertai teks polos (dari Pages, Word, browser, dll.).
+    static func richText(from pasteboard: NSPasteboard, types: Set<NSPasteboard.PasteboardType>) -> RichText? {
+        func read(_ type: NSPasteboard.PasteboardType) -> Data? {
+            guard types.contains(type),
+                  let data = pasteboard.data(forType: type),
+                  !data.isEmpty, data.count <= maxRichBytes else { return nil }
+            return data
+        }
+        let rich = RichText(rtf: read(.rtf), html: read(.html))
+        return rich.isEmpty ? nil : rich
     }
 
     static func pngData(from pasteboard: NSPasteboard) -> Data? {

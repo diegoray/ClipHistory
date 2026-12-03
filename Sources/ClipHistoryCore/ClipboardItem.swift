@@ -9,9 +9,24 @@ public enum ClipKind: String, Codable, Sendable {
     case files
 }
 
+/// Format teks (bold, warna, font, link) dalam bentuk yang dipahami app lain.
+/// RTF dipakai app Apple/Office; HTML dipakai browser.
+public struct RichText: Equatable, Sendable {
+    public var rtf: Data?
+    public var html: Data?
+
+    public init(rtf: Data? = nil, html: Data? = nil) {
+        self.rtf = rtf
+        self.html = html
+    }
+
+    public var isEmpty: Bool { rtf == nil && html == nil }
+}
+
 /// Isi clipboard yang baru dibaca, sebelum disimpan ke riwayat.
 public enum CapturedContent: Equatable, Sendable {
-    case text(String)
+    /// Teks polos, plus formatnya jika ada.
+    case text(String, rich: RichText? = nil)
     case url(String)
     /// Data gambar dalam format PNG.
     case image(Data)
@@ -28,11 +43,13 @@ public enum CapturedContent: Equatable, Sendable {
     }
 
     /// Hash isi, dipakai untuk mendeteksi item duplikat.
+    /// Untuk teks hanya isi polosnya yang dihitung: teks yang sama dengan
+    /// format berbeda dianggap item yang sama (format terbaru yang disimpan).
     public var contentHash: String {
         var hasher = SHA256()
         hasher.update(data: Data(kind.rawValue.utf8))
         switch self {
-        case .text(let s), .url(let s):
+        case .text(let s, _), .url(let s):
             hasher.update(data: Data(s.utf8))
         case .image(let data):
             hasher.update(data: data)
@@ -53,6 +70,9 @@ public struct ClipboardItem: Codable, Identifiable, Equatable, Sendable {
     public var imageFile: String?
     /// Path file (khusus `.files`).
     public var filePaths: [String]?
+    /// Nama file format teks di folder `rich/` (khusus teks berformat).
+    public var rtfFile: String?
+    public var htmlFile: String?
     public var sourceAppBundleID: String?
     public var createdAt: Date
     public var isPinned: Bool
@@ -78,6 +98,11 @@ public struct ClipboardItem: Codable, Identifiable, Equatable, Sendable {
         self.createdAt = createdAt
         self.isPinned = isPinned
         self.contentHash = contentHash
+    }
+
+    /// `true` jika teks ini menyimpan format (bold, warna, font, …).
+    public var isRichText: Bool {
+        rtfFile != nil || htmlFile != nil
     }
 
     /// Teks singkat untuk ditampilkan di daftar.
