@@ -8,6 +8,7 @@ struct ClipboardItemCard: View {
     let isSelected: Bool
     let imageURL: URL?
     let now: Date
+    let strings: Strings
     let onChoose: () -> Void
     let onTogglePin: () -> Void
     let onDelete: () -> Void
@@ -72,7 +73,7 @@ struct ClipboardItemCard: View {
                     .frame(maxHeight: 96, alignment: .leading)
                     .clipShape(RoundedRectangle(cornerRadius: 4))
             } else {
-                Label("Gambar tidak ditemukan", systemImage: "photo")
+                Label(strings.imageNotFound, systemImage: "photo")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
@@ -98,11 +99,11 @@ struct ClipboardItemCard: View {
                 Text(name)
                 Text("·")
             }
-            Text(RelativeTime.string(from: item.createdAt, to: now))
+            Text(RelativeTime.string(from: item.createdAt, to: now, strings: strings))
             if item.isRichText {
                 Text("·")
-                Text("Berformat")
-                    .help("Di-paste dengan format aslinya (bold, warna, font, link)")
+                Text(strings.formatted)
+                    .help(strings.formattedHelp)
             }
         }
         .font(.system(size: 10.5))
@@ -118,13 +119,13 @@ struct ClipboardItemCard: View {
             if showButtons || item.isPinned {
                 iconButton(
                     item.isPinned ? "pin.fill" : "pin",
-                    help: item.isPinned ? "Lepas pin (⌘P)" : "Pin (⌘P)",
+                    help: item.isPinned ? strings.unpinHelp : strings.pinHelp,
                     action: onTogglePin
                 )
                 .foregroundStyle(item.isPinned ? Color.accentColor : .secondary)
             }
             if showButtons {
-                iconButton("trash", help: "Hapus (⌘⌫)", action: onDelete)
+                iconButton("trash", help: strings.deleteHelp, action: onDelete)
                     .foregroundStyle(.secondary)
             }
         }
@@ -177,16 +178,21 @@ final class AppNameCache {
 }
 
 enum RelativeTime {
-    @MainActor private static let formatter: RelativeDateTimeFormatter = {
-        let f = RelativeDateTimeFormatter()
-        f.locale = Locale(identifier: "id_ID")
-        f.unitsStyle = .short
-        return f
-    }()
+    @MainActor private static var formatters: [AppLanguage: RelativeDateTimeFormatter] = [:]
 
     @MainActor
-    static func string(from date: Date, to now: Date) -> String {
-        if now.timeIntervalSince(date) < 60 { return "baru saja" }
-        return formatter.localizedString(for: date, relativeTo: now)
+    static func string(from date: Date, to now: Date, strings: Strings) -> String {
+        if now.timeIntervalSince(date) < 60 { return strings.justNow }
+        return formatter(for: strings.language).localizedString(for: date, relativeTo: now)
+    }
+
+    @MainActor
+    private static func formatter(for language: AppLanguage) -> RelativeDateTimeFormatter {
+        if let cached = formatters[language] { return cached }
+        let f = RelativeDateTimeFormatter()
+        f.locale = language.locale
+        f.unitsStyle = .short
+        formatters[language] = f
+        return f
     }
 }

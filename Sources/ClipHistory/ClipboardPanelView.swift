@@ -7,6 +7,8 @@ struct ClipboardPanelView: View {
     @Bindable var model: PanelViewModel
     @FocusState private var searchFocused: Bool
 
+    private var strings: Strings { model.settings.strings }
+
     var body: some View {
         let items = model.visibleItems
 
@@ -45,7 +47,7 @@ struct ClipboardPanelView: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField("Cari riwayat…", text: $model.query)
+            TextField(strings.searchPlaceholder, text: $model.query)
                 .textFieldStyle(.plain)
                 .focused($searchFocused)
             if !model.query.isEmpty {
@@ -64,10 +66,10 @@ struct ClipboardPanelView: View {
 
     private var header: some View {
         HStack {
-            Text("Clipboard")
+            Text(strings.clipboardHeader)
                 .font(.system(size: 13, weight: .semibold))
             Spacer()
-            Button("Clear all") { model.clearAll() }
+            Button(strings.clearAll) { model.clearAll() }
                 .buttonStyle(.plain)
                 .font(.system(size: 12))
                 .foregroundStyle(Color.accentColor)
@@ -80,7 +82,7 @@ struct ClipboardPanelView: View {
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
-            .help("Pengaturan")
+            .help(strings.settings)
             .padding(.leading, 6)
         }
     }
@@ -95,6 +97,7 @@ struct ClipboardPanelView: View {
                             isSelected: index == model.selectedIndex,
                             imageURL: model.store.imageURL(for: item),
                             now: model.openedAt,
+                            strings: strings,
                             onChoose: { model.choose(item) },
                             onTogglePin: { model.togglePin(item) },
                             onDelete: { model.delete(item) }
@@ -123,8 +126,8 @@ struct ClipboardPanelView: View {
                 .font(.system(size: 28))
                 .foregroundStyle(.tertiary)
             Text(model.query.isEmpty
-                 ? "Belum ada yang di-copy.\nCopy sesuatu untuk mulai."
-                 : "Tidak ada yang cocok dengan “\(model.query)”")
+                 ? strings.emptyHistory
+                 : strings.noMatches(model.query))
                 .multilineTextAlignment(.center)
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
@@ -143,9 +146,9 @@ struct ClipboardPanelView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Paste otomatis belum aktif")
+                    Text(strings.autoPasteInactiveTitle)
                         .font(.system(size: 12, weight: .semibold))
-                    Text("Untuk sementara item hanya disalin. Klik untuk memberi izin Accessibility.")
+                    Text(strings.autoPasteInactiveBody)
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -160,7 +163,7 @@ struct ClipboardPanelView: View {
     }
 
     private var footer: some View {
-        Text("↑↓ pilih   ⏎ \(model.willAutoPaste ? "paste" : "salin")   ⌘P pin   ⌘⌫ hapus   esc tutup")
+        Text(strings.footer(autoPaste: model.willAutoPaste))
             .font(.system(size: 10.5))
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity)

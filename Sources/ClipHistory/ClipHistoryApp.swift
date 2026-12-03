@@ -140,36 +140,37 @@ struct MenuContent: View {
     @Bindable var app: AppDelegate
 
     var body: some View {
-        Button("Tampilkan riwayat  \(app.settings.hotkey.displayString)") { app.panel.show() }
+        let s = app.settings.strings
+        Button(s.showHistory(app.settings.hotkey.displayString)) { app.panel.show() }
 
         if !app.hotkeyRegistered {
-            Text("⚠️ Shortcut \(app.settings.hotkey.displayString) gagal didaftarkan")
+            Text(s.hotkeyFailed(app.settings.hotkey.displayString))
         }
 
-        Text("\(app.store.items.count) item tersimpan")
+        Text(s.itemsSaved(app.store.items.count))
 
         Divider()
 
-        Toggle("Paste otomatis", isOn: Binding(
+        Toggle(s.autoPaste, isOn: Binding(
             get: { app.settings.autoPaste },
             set: { app.settings.autoPaste = $0 }
         ))
 
         if app.settings.autoPaste && !PasteService.isAccessibilityTrusted {
-            Button("⚠️ Beri izin Accessibility…") { PasteService.requestAccessibility() }
+            Button(s.grantAccessibilityMenu) { PasteService.requestAccessibility() }
         }
 
-        Toggle("Jeda perekaman", isOn: $app.isPaused)
+        Toggle(s.pauseRecording, isOn: $app.isPaused)
 
-        Button("Clear all (kecuali yang di-pin)") { app.store.clearUnpinned() }
+        Button(s.clearAllExceptPinned) { app.store.clearUnpinned() }
             .disabled(app.store.items.allSatisfy(\.isPinned))
 
         Divider()
 
-        Button("Pengaturan…") { app.openSettings() }
+        Button(s.settingsMenu) { app.openSettings() }
             .keyboardShortcut(",")
 
-        Button("Keluar dari ClipHistory") { NSApp.terminate(nil) }
+        Button(s.quit) { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
 }

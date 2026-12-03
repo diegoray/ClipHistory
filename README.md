@@ -56,7 +56,7 @@ script memakai ad-hoc signing dan izin harus diberikan ulang setiap build.
 
 Buka dari ikon menu bar → **Pengaturan…** (`⌘ ,`) atau ikon ⚙︎ di panel.
 
-- **Umum:** ganti shortcut, paste otomatis, jumlah riwayat (25/50/100/200), buka saat login
+- **Umum:** bahasa (Bahasa Indonesia / English, langsung berlaku), ganti shortcut, paste otomatis, jumlah riwayat (25/50/100/200), buka saat login
   (menyala otomatis saat app pertama kali dibuka; jika dimatikan, tetap mati)
 - **Privasi & Data:** daftar app yang tidak direkam, jeda perekaman, hapus semua riwayat
 

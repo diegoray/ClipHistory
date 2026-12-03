@@ -17,29 +17,39 @@ final class SettingsWindowController {
         if window == nil {
             let hosting = NSHostingController(rootView: SettingsView(app: app))
             let window = NSWindow(contentViewController: hosting)
-            window.title = "Pengaturan ClipHistory"
+            window.identifier = .settingsWindow
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()
             self.window = window
         }
+        window?.title = app.settings.strings.settingsWindowTitle
         // App menu bar tidak aktif secara default; aktifkan agar jendela di depan.
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
     }
 }
 
+extension NSUserInterfaceItemIdentifier {
+    static let settingsWindow = NSUserInterfaceItemIdentifier("ClipHistorySettings")
+}
+
 struct SettingsView: View {
     let app: AppDelegate
 
     var body: some View {
+        let s = app.settings.strings
         TabView {
             GeneralSettingsView(app: app)
-                .tabItem { Label("Umum", systemImage: "gearshape") }
+                .tabItem { Label(s.tabGeneral, systemImage: "gearshape") }
             PrivacySettingsView(app: app)
-                .tabItem { Label("Privasi & Data", systemImage: "hand.raised") }
+                .tabItem { Label(s.tabPrivacy, systemImage: "hand.raised") }
         }
-        .frame(width: 500, height: 440)
+        .frame(width: 500, height: 500)
+        .onChange(of: app.settings.language) { _, language in
+            // Judul jendela ikut berganti bahasa.
+            NSApp.windows.first { $0.identifier == .settingsWindow }?.title = language.strings.settingsWindowTitle
+        }
     }
 }
 
@@ -53,9 +63,21 @@ private struct GeneralSettingsView: View {
     @State private var launchError: String?
 
     var body: some View {
+        let s = app.settings.strings
         Form {
-            Section("Panel") {
-                LabeledContent("Shortcut") {
+            Section(s.languageSection) {
+                Picker(s.languageLabel, selection: Binding(
+                    get: { app.settings.language },
+                    set: { app.settings.language = $0 }
+                )) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.displayName).tag(language)
+                    }
+                }
+            }
+
+            Section(s.panelSection) {
+                LabeledContent(s.shortcut) {
                     ShortcutRecorder(app: app)
                 }
 
@@ -63,47 +85,47 @@ private struct GeneralSettingsView: View {
                     get: { app.settings.autoPaste },
                     set: { app.settings.autoPaste = $0 }
                 )) {
-                    Text("Paste otomatis")
-                    Text("Memilih item langsung mem-paste ke app yang sedang dipakai. Jika mati, item hanya disalin.")
+                    Text(s.autoPaste)
+                    Text(s.autoPasteDescription)
                 }
 
                 if app.settings.autoPaste && !accessibilityTrusted {
                     HStack {
-                        Label("Butuh izin Accessibility", systemImage: "exclamationmark.triangle.fill")
+                        Label(s.needsAccessibility, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                         Spacer()
-                        Button("Beri izin…") { PasteService.requestAccessibility() }
+                        Button(s.grantAccess) { PasteService.requestAccessibility() }
                     }
                 }
             }
 
             Section {
-                Picker("Simpan maksimal", selection: Binding(
+                Picker(s.keepAtMost, selection: Binding(
                     get: { app.settings.maxItems },
                     set: { app.setMaxItems($0) }
                 )) {
                     ForEach(AppSettings.maxItemChoices, id: \.self) { count in
-                        Text("\(count) item").tag(count)
+                        Text(s.itemCount(count)).tag(count)
                     }
                 }
             } header: {
-                Text("Riwayat")
+                Text(s.historySection)
             } footer: {
-                Text("Item yang di-pin tidak dihitung. Mengurangi jumlah langsung menghapus item paling lama.")
+                Text(s.historyFooter)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            Section("Sistem") {
-                Toggle("Buka ClipHistory saat login", isOn: $launchAtLogin)
+            Section(s.systemSection) {
+                Toggle(s.launchAtLogin, isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, newValue in setLaunchAtLogin(newValue) }
 
                 if launchNeedsApproval {
                     HStack {
-                        Text("Perlu disetujui di Login Items")
+                        Text(s.needsLoginApproval)
                             .foregroundStyle(.orange)
                         Spacer()
-                        Button("Buka Login Items…") { LaunchAtLogin.openLoginItemsSettings() }
+                        Button(s.openLoginItems) { LaunchAtLogin.openLoginItemsSettings() }
                     }
                 }
                 if let launchError {
@@ -130,7 +152,7 @@ private struct GeneralSettingsView: View {
             try LaunchAtLogin.set(enabled)
             launchError = nil
         } catch {
-            launchError = "Gagal mengubah: \(error.localizedDescription)"
+            launchError = app.settings.strings.changeFailed(error.localizedDescription)
             launchAtLogin = LaunchAtLogin.isEnabled
         }
         launchNeedsApproval = LaunchAtLogin.requiresApproval
@@ -144,10 +166,11 @@ private struct PrivacySettingsView: View {
     @State private var confirmDeleteAll = false
 
     var body: some View {
+        let s = app.settings.strings
         Form {
             Section {
                 if app.settings.ignoredApps.isEmpty {
-                    Text("Belum ada. Semua app direkam.")
+                    Text(s.noIgnoredApps)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(app.settings.ignoredApps) { ignored in
@@ -162,30 +185,30 @@ private struct PrivacySettingsView: View {
                                 .foregroundStyle(.secondary)
                         }
                         .buttonStyle(.plain)
-                        .help("Hapus dari daftar")
+                        .help(s.removeFromList)
                     }
                 }
-                Button("Tambah app…", action: chooseApp)
+                Button(s.addApp, action: chooseApp)
             } header: {
-                Text("Jangan rekam dari app ini")
+                Text(s.ignoredAppsHeader)
             } footer: {
-                Text("Isi dari password manager yang menandai datanya rahasia (1Password, Bitwarden, dll.) sudah otomatis tidak direkam.")
+                Text(s.ignoredAppsFooter)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            Section("Data") {
-                Toggle("Jeda perekaman", isOn: Binding(
+            Section(s.dataSection) {
+                Toggle(s.pauseRecording, isOn: Binding(
                     get: { app.isPaused },
                     set: { app.isPaused = $0 }
                 ))
-                LabeledContent("Tersimpan", value: "\(app.store.items.count) item")
+                LabeledContent(s.saved, value: s.itemCount(app.store.items.count))
                 HStack {
-                    Button("Buka folder data") {
+                    Button(s.openDataFolder) {
                         NSWorkspace.shared.open(app.store.directory)
                     }
                     Spacer()
-                    Button("Hapus semua riwayat…", role: .destructive) {
+                    Button(s.deleteAllHistory, role: .destructive) {
                         confirmDeleteAll = true
                     }
                     .disabled(app.store.items.isEmpty)
@@ -194,20 +217,20 @@ private struct PrivacySettingsView: View {
         }
         .formStyle(.grouped)
         .confirmationDialog(
-            "Hapus semua riwayat?",
+            s.deleteAllConfirmTitle,
             isPresented: $confirmDeleteAll
         ) {
-            Button("Hapus \(app.store.items.count) item", role: .destructive) {
+            Button(s.deleteItems(app.store.items.count), role: .destructive) {
                 app.store.removeAll()
             }
         } message: {
-            Text("Termasuk item yang di-pin. Tindakan ini tidak bisa dibatalkan.")
+            Text(s.deleteAllConfirmMessage)
         }
     }
 
     private func chooseApp() {
         let panel = NSOpenPanel()
-        panel.title = "Pilih app yang tidak direkam"
+        panel.title = app.settings.strings.chooseIgnoredApp
         panel.allowedContentTypes = [.applicationBundle]
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.allowsMultipleSelection = true

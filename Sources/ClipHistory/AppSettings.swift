@@ -17,6 +17,14 @@ final class AppSettings {
 
     private let defaults: UserDefaults
 
+    /// Bahasa tampilan. Berlaku langsung tanpa restart.
+    var language: AppLanguage {
+        didSet { defaults.set(language.rawValue, forKey: Keys.language) }
+    }
+
+    /// Teks UI dalam bahasa yang dipilih.
+    var strings: Strings { language.strings }
+
     /// Pilih item → langsung di-paste ke app aktif (seperti Windows + V).
     /// Jika `false`, item hanya disalin ke clipboard.
     var autoPaste: Bool {
@@ -51,6 +59,7 @@ final class AppSettings {
         self.defaults = defaults
         defaults.register(defaults: [Keys.autoPaste: true, Keys.maxItems: 50])
         autoPaste = defaults.bool(forKey: Keys.autoPaste)
+        language = defaults.string(forKey: Keys.language).flatMap(AppLanguage.init(rawValue:)) ?? .indonesian
         maxItems = defaults.integer(forKey: Keys.maxItems)
         hotkey = Self.load(Hotkey.self, from: defaults, forKey: Keys.hotkey) ?? .default
         ignoredApps = Self.load([IgnoredApp].self, from: defaults, forKey: Keys.ignoredApps) ?? []
@@ -71,6 +80,7 @@ final class AppSettings {
 
     private enum Keys {
         static let autoPaste = "autoPaste"
+        static let language = "language"
         static let maxItems = "maxItems"
         static let hotkey = "hotkey"
         static let ignoredApps = "ignoredApps"

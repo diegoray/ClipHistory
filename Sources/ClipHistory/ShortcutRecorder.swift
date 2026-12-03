@@ -9,19 +9,20 @@ struct ShortcutRecorder: View {
     @State private var model = ShortcutRecorderModel()
 
     var body: some View {
+        let s = app.settings.strings
         VStack(alignment: .trailing, spacing: 4) {
             HStack(spacing: 6) {
                 Button {
                     model.isRecording ? model.stop(app: app) : model.start(app: app)
                 } label: {
-                    Text(model.isRecording ? "Tekan shortcut… (esc batal)" : app.settings.hotkey.displayString)
+                    Text(model.isRecording ? s.pressShortcut : app.settings.hotkey.displayString)
                         .frame(minWidth: 150)
                         .foregroundStyle(model.isRecording ? Color.accentColor : .primary)
                 }
 
                 if !model.isRecording && app.settings.hotkey != .default {
-                    Button("Reset") {
-                        model.message = app.setHotkey(.default) ? nil : "\(Hotkey.default.displayString) sedang dipakai app lain"
+                    Button(s.reset) {
+                        model.message = app.setHotkey(.default) ? nil : s.shortcutInUse(Hotkey.default.displayString)
                     }
                 }
             }
@@ -73,11 +74,11 @@ final class ShortcutRecorderModel {
             return
         }
         guard let hotkey = Hotkey(keyCode: keyCode, modifierFlags: flags) else {
-            message = "Pakai minimal satu dari ⌘ ⌃ ⌥, plus satu tombol."
+            message = app.settings.strings.shortcutNeedsModifier
             NSSound.beep()
             return
         }
-        message = app.setHotkey(hotkey) ? nil : "\(hotkey.displayString) sedang dipakai app lain."
+        message = app.setHotkey(hotkey) ? nil : app.settings.strings.shortcutInUse(hotkey.displayString)
         stop(app: app)
     }
 }
