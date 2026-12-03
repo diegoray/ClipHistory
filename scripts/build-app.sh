@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Build ClipHistory lalu bungkus menjadi build/ClipHistory.app
 #
-#   ./scripts/build-app.sh          # release build
+#   ./scripts/build-app.sh          # release build (Mac ini saja)
 #   ./scripts/build-app.sh debug    # debug build
+#   UNIVERSAL=1 ./scripts/build-app.sh   # Apple Silicon + Intel (untuk dibagikan)
 set -euo pipefail
 
 CONFIG="${1:-release}"
@@ -10,12 +11,25 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="$ROOT/build/ClipHistory.app"
 
 cd "$ROOT"
-swift build -c "$CONFIG"
-BIN_DIR="$(swift build -c "$CONFIG" --show-bin-path)"
+if [ "${UNIVERSAL:-0}" = "1" ]; then
+    # Build dua arsitektur terpisah lalu gabungkan (tidak butuh Xcode).
+    for TRIPLE in arm64-apple-macosx14.0 x86_64-apple-macosx14.0; do
+        swift build -c "$CONFIG" --triple "$TRIPLE"
+    done
+    BINARY="$ROOT/build/ClipHistory-universal"
+    mkdir -p "$ROOT/build"
+    lipo -create \
+        "$ROOT/.build/arm64-apple-macosx/$CONFIG/ClipHistory" \
+        "$ROOT/.build/x86_64-apple-macosx/$CONFIG/ClipHistory" \
+        -output "$BINARY"
+else
+    swift build -c "$CONFIG"
+    BINARY="$(swift build -c "$CONFIG" --show-bin-path)/ClipHistory"
+fi
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN_DIR/ClipHistory" "$APP/Contents/MacOS/ClipHistory"
+cp "$BINARY" "$APP/Contents/MacOS/ClipHistory"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 

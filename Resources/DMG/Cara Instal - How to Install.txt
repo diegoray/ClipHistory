@@ -1,0 +1,64 @@
+ClipHistory — riwayat clipboard ala Windows + V untuk macOS
+Butuh macOS 14 (Sonoma) atau lebih baru. Jalan di Mac Apple Silicon dan Intel.
+
+================================================================
+BAHASA INDONESIA
+================================================================
+
+1. Seret ClipHistory ke folder Applications (di jendela ini).
+
+2. Buka ClipHistory dari folder Applications.
+   macOS akan memblokirnya karena app ini tidak dari App Store
+   dan tidak dinotarisasi Apple. Lakukan ini SEKALI saja:
+
+   • macOS 15 Sequoia atau lebih baru:
+     klik "Done" di peringatan, lalu buka System Settings →
+     Privacy & Security → gulir ke bawah → klik "Open Anyway"
+     → masukkan password Mac Anda → klik "Open Anyway" lagi.
+
+   • macOS 14 Sonoma:
+     klik kanan ClipHistory di Applications → Open → Open.
+
+3. Ikon clipboard muncul di menu bar (kanan atas). Tidak ada ikon di Dock.
+
+4. Tekan ⇧⌘V (Shift + Command + V) di app mana pun untuk membuka riwayat.
+
+5. Agar item langsung ter-paste, klik banner oranye "Paste otomatis
+   belum aktif" di panel, lalu nyalakan ClipHistory di
+   System Settings → Privacy & Security → Accessibility.
+
+ClipHistory otomatis terbuka saat login. Bahasa, shortcut, dan
+pengaturan lain ada di ikon menu bar → Pengaturan…
+
+Semua riwayat hanya disimpan di Mac Anda, tidak dikirim ke internet.
+
+================================================================
+ENGLISH
+================================================================
+
+1. Drag ClipHistory into the Applications folder (in this window).
+
+2. Open ClipHistory from the Applications folder.
+   macOS will block it because the app isn't from the App Store
+   and isn't notarized by Apple. Do this ONCE:
+
+   • macOS 15 Sequoia or later:
+     click "Done" on the warning, then open System Settings →
+     Privacy & Security → scroll down → click "Open Anyway"
+     → enter your Mac password → click "Open Anyway" again.
+
+   • macOS 14 Sonoma:
+     right-click ClipHistory in Applications → Open → Open.
+
+3. A clipboard icon appears in the menu bar (top right). There is no Dock icon.
+
+4. Press ⇧⌘V (Shift + Command + V) in any app to open your history.
+
+5. To paste items directly, click the orange "Automatic paste is off"
+   banner in the panel, then turn on ClipHistory in
+   System Settings → Privacy & Security → Accessibility.
+
+ClipHistory opens automatically at login. To switch the language
+to English: menu bar icon → Pengaturan… → Umum → Bahasa → English.
+
+Your history stays on your Mac and is never sent anywhere.

@@ -31,6 +31,19 @@ Hanya build, tanpa instal (hasilnya di `build/ClipHistory.app`):
 Riwayat, pengaturan, dan izin Accessibility tetap terbawa saat instal ulang.
 "Buka saat login" otomatis diperbarui ke lokasi app yang baru.
 
+## Membagikan ke orang lain
+
+```bash
+./scripts/make-dmg.sh
+```
+
+Hasilnya `dist/ClipHistory-<versi>.dmg` (universal: Apple Silicon + Intel, macOS 14+),
+berisi app, shortcut ke Applications, dan panduan instal dua bahasa.
+
+App tidak dinotarisasi Apple, jadi penerima perlu mengizinkannya sekali:
+macOS 15+ → System Settings → Privacy & Security → **Open Anyway**;
+macOS 14 → klik kanan app → **Open**.
+
 ## Shortcut di panel
 
 | Tombol | Aksi |
