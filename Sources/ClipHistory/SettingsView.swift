@@ -35,6 +35,9 @@ extension NSUserInterfaceItemIdentifier {
 }
 
 struct SettingsView: View {
+    /// Cukup tinggi agar tab Umum tampil utuh tanpa perlu digulir.
+    static let height: CGFloat = 560
+
     let app: AppDelegate
 
     var body: some View {
@@ -45,7 +48,7 @@ struct SettingsView: View {
             PrivacySettingsView(app: app)
                 .tabItem { Label(s.tabPrivacy, systemImage: "hand.raised") }
         }
-        .frame(width: 500, height: 500)
+        .frame(width: 500, height: Self.height)
         .onChange(of: app.settings.language) { _, language in
             // Judul jendela ikut berganti bahasa.
             NSApp.windows.first { $0.identifier == .settingsWindow }?.title = language.strings.settingsWindowTitle

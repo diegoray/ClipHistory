@@ -12,6 +12,11 @@ Riwayat clipboard untuk macOS, tampilannya ala **Windows + V**. Tekan `⇧⌘V` 
 
 Butuh **macOS 14 Sonoma** atau lebih baru. Jalan di Mac Apple Silicon dan Intel.
 
+<p align="center">
+  <img src="docs/screenshots/panel-id.png" alt="Panel riwayat ClipHistory" height="440">
+  <img src="docs/screenshots/settings-id.png" alt="Jendela Pengaturan ClipHistory" height="440">
+</p>
+
 ## Instal
 
 1. Unduh **`ClipHistory-<versi>.dmg`** dari halaman [Releases](https://github.com/diegoray/ClipHistory/releases/latest).
@@ -96,7 +101,8 @@ Tanpa sertifikat itu, script memakai ad-hoc signing, dan izin harus diberikan ul
 | `Sources/ClipHistory/` | App: menu bar, panel, Pengaturan, shortcut global, buka saat login |
 | `Tests/ClipHistoryCoreTests/` | Unit test (Swift Testing) |
 | `Resources/` | `Info.plist`, ikon app, panduan instal di dalam DMG |
-| `scripts/` | `build-app.sh`, `install.sh`, `make-dmg.sh`, `make-icon.swift` |
+| `scripts/` | `build-app.sh`, `install.sh`, `make-dmg.sh`, `make-icon.swift`, `make-screenshots.sh` |
+| `docs/screenshots/` | Gambar README, dibuat ulang dengan `./scripts/make-screenshots.sh` (contoh data, bukan riwayat Anda) |
 | [PLANNING.md](PLANNING.md) | Rencana awal dan keputusan desain |
 
 Untuk menambah atau mengubah teks UI, edit `Localization.swift`. Setiap teks ditulis berpasangan: `t("Indonesia", "English")`.

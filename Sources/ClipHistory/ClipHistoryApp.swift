@@ -33,13 +33,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         didSet { monitor.isPaused = isPaused }
     }
 
-    override init() {
-        settings = AppSettings()
-        store = HistoryStore(maxUnpinnedItems: settings.maxItems)
+    init(settings: AppSettings, store: HistoryStore) {
+        self.settings = settings
+        self.store = store
         super.init()
     }
 
+    override convenience init() {
+        let settings = AppSettings()
+        self.init(settings: settings, store: HistoryStore(maxUnpinnedItems: settings.maxItems))
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // `ClipHistory --render-screenshots <folder>`: buat gambar untuk README, lalu keluar.
+        if let folder = ScreenshotRenderer.outputFolder(from: CommandLine.arguments) {
+            NSApp.setActivationPolicy(.accessory)
+            Task {
+                await ScreenshotRenderer.renderAll(to: folder)
+                exit(0)
+            }
+            return
+        }
+
         // Tanpa ikon di Dock, juga saat dijalankan lewat `swift run`.
         NSApp.setActivationPolicy(.accessory)
         syncIgnoredApps()

@@ -12,6 +12,11 @@ Clipboard history for macOS, styled after **Windows + V**. Press `⇧⌘V` in an
 
 Requires **macOS 14 Sonoma** or later. Runs on Apple Silicon and Intel Macs.
 
+<p align="center">
+  <img src="docs/screenshots/panel-en.png" alt="ClipHistory history panel" height="440">
+  <img src="docs/screenshots/settings-en.png" alt="ClipHistory Settings window" height="440">
+</p>
+
 ## Install
 
 1. Download **`ClipHistory-<version>.dmg`** from the [Releases](https://github.com/diegoray/ClipHistory/releases/latest) page.
@@ -98,7 +103,8 @@ Without that certificate, the script falls back to ad-hoc signing, and the grant
 | `Sources/ClipHistory/` | The app: menu bar, panel, Settings, global shortcut, open at login |
 | `Tests/ClipHistoryCoreTests/` | Unit tests (Swift Testing) |
 | `Resources/` | `Info.plist`, app icon, install guide shipped in the DMG |
-| `scripts/` | `build-app.sh`, `install.sh`, `make-dmg.sh`, `make-icon.swift` |
+| `scripts/` | `build-app.sh`, `install.sh`, `make-dmg.sh`, `make-icon.swift`, `make-screenshots.sh` |
+| `docs/screenshots/` | README images, regenerated with `./scripts/make-screenshots.sh` (sample data, not your history) |
 | [PLANNING.md](PLANNING.md) | Original plan and design decisions (in Indonesian) |
 
 To add or change UI text, edit `Localization.swift`. Each string is written as a pair: `t("Indonesian", "English")`.
